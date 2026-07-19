@@ -161,6 +161,16 @@ Displays qualified companies ready for outbound workflows.
 
 ---
 
+## Dashboard
+
+The dashboard provides a high-level operational view of campaign performance, qualification metrics, and workflow health.
+
+<p align="center">
+  <img src="assets/dashboard.png" width="100%">
+</p>
+
+---
+
 # Results
 
 The current implementation successfully demonstrates:
