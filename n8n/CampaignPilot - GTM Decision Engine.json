@@ -1,0 +1,767 @@
+{
+  "name": "CampaignPilot - GTM Decision Engine",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "fd4b44f8-9686-4dc9-a68d-319bd42e608e",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        224,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0",
+          "mode": "list",
+          "cachedResultName": "CampaignPilot Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1272635374,
+          "mode": "list",
+          "cachedResultName": "Raw Import",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0/edit#gid=1272635374"
+        },
+        "options": {}
+      },
+      "id": "55e9f152-9b75-46d7-9b51-7d5b72f0eda4",
+      "name": "Read Raw Import",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "U3oNY9cAS6cHNI2l",
+          "name": "mohil wankar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0",
+          "mode": "list",
+          "cachedResultName": "CampaignPilot Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Campaign Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "457a941e-4b9e-4412-a69a-2a78f18f622a",
+      "name": "Read Campaign Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "U3oNY9cAS6cHNI2l",
+          "name": "mohil wankar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff877048-0dbc-4ab1-8551-451f1126b24d",
+              "name": "Campaign",
+              "value": "={{$('Read Campaign Config').first().json[\"Campaign Name\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "0233df5a-f907-4e57-9bd2-9eff94f5e405",
+              "name": "ICP",
+              "value": "={{$('Read Campaign Config').first().json[\"ICP\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "8bb952f7-086c-42c9-905e-512a65003cc5",
+              "name": "Target Industry",
+              "value": "={{$('Read Campaign Config').first().json[\"Industry\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "069d4c1b-ce7d-466e-85fa-d4cbcb21b736",
+              "name": "Target Country",
+              "value": "={{$('Read Campaign Config').first().json[\"Country\"]}}",
+              "type": "string"
+            },
+            {
+              "id": "59979308-855c-4fb5-b85e-84122cba028d",
+              "name": "Campaign Goal",
+              "value": "={{$('Read Campaign Config').first().json[\"Campaign Goal\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "280bf6fd-37a2-4606-bd50-39135e43a6b8",
+      "name": "Prepare GTM Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "f437213b-2389-4676-823b-53b509a31fc1",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1456,
+        176
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert GTM Engineer and B2B SaaS Sales Strategist.\n\nEvaluate the company below.\n\nCampaign:\n{{$json[\"Campaign\"]}}\n\nICP:\n{{$json[\"ICP\"]}}\n\nTarget Industry:\n{{$json[\"Target Industry\"]}}\n\nTarget Country:\n{{$json[\"Target Country\"]}}\n\nCampaign Goal:\n{{$json[\"Campaign Goal\"]}}\n\nCompany:\n{{$json[\"Company Name\"]}}\n\nIndustry:\n{{$json[\"Industry\"]}}\n\nEmployees:\n{{$json[\"# Employees\"]}}\n\nFunding:\n{{$json[\"Latest Funding\"]}}\n\nTechnologies:\n{{$json[\"Technologies\"]}}\n\nDescription:\n{{$json[\"Short Description\"]}}\n\nReturn valid JSON only.\n\n{\n  \"score\": 0,\n  \"qualification\": \"\",\n  \"reasoning\": \"\",\n  \"strengths\": [],\n  \"risks\": [],\n  \"personalization_angle\": \"\",\n  \"recommended_action\": \"\"\n}",
+        "options": {}
+      },
+      "id": "2373843f-ca9c-4914-8d62-a2f8210a00d7",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1456,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const parsed = JSON.parse($json.output);\n\nreturn {\n  json: {\n    row_number: $('Prepare GTM Context').item.json.row_number,\n    score: parsed.score,\n    qualification: parsed.qualification,\n    reasoning: parsed.reasoning,\n    strengths: parsed.strengths,\n    risks: parsed.risks,\n    personalization_angle: parsed.personalization_angle,\n    recommended_action: parsed.recommended_action\n  }\n};"
+      },
+      "id": "24cdb545-885a-4f2d-b507-17a99724421e",
+      "name": "Add AI Data in Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const qualification = $json.qualification.toLowerCase();\nlet status;\n\nif (\n    qualification.includes(\"not qualified\") ||\n    qualification.includes(\"disqualify\") ||\n    qualification.includes(\"low\")\n) {\n    status = \"Disqualify\";\n}\nelse if (\n    qualification.includes(\"nurture\") ||\n    qualification.includes(\"medium\")\n) {\n    status = \"Nurture\";\n}\nelse if (\n    qualification.includes(\"ready\") ||\n    qualification.includes(\"high\")\n) {\n    status = \"Ready for Outreach\";\n}\nelse {\n    status = \"Nurture\";\n}\n\nreturn {\n    json: {\n        ...$json,\n        lead_status: status\n    }\n};"
+      },
+      "id": "00b5178f-6f8d-44cc-b502-3d035d249b04",
+      "name": "Update Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0",
+          "mode": "list",
+          "cachedResultName": "CampaignPilot Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1272635374,
+          "mode": "list",
+          "cachedResultName": "Raw Import",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XExuJQ_duIp5l-Gf4Z7A8w_-7yxvgDqDOnu8E9UHSE0/edit#gid=1272635374"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "AI Score": "={{$json.score}}",
+            "Qualification": "={{$json.qualification}}",
+            "AI Reasoning": "={{$json.reasoning}}",
+            "Strengths": "={{$json.strengths.join(\"\\n• \")}}",
+            "Recommended Action": "={{$json.recommended_action}}",
+            "Risks": "={{ $json.risks.join(\"\\n• \") }}",
+            "Personalization Angle": "={{$json.personalization_angle}}",
+            "row_number": "={{$json.row_number}}",
+            "Lead Status": "={{$json.lead_status}}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Account Stage",
+              "displayName": "Account Stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "# Employees",
+              "displayName": "# Employees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Linkedin Url",
+              "displayName": "Company Linkedin Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Country",
+              "displayName": "Company Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Technologies",
+              "displayName": "Technologies",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Total Funding",
+              "displayName": "Total Funding",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Latest Funding",
+              "displayName": "Latest Funding",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Apollo Account Id",
+              "displayName": "Apollo Account Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Short Description",
+              "displayName": "Short Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Founded Year",
+              "displayName": "Founded Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI Score",
+              "displayName": "AI Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qualification",
+              "displayName": "Qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI Reasoning",
+              "displayName": "AI Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Strengths",
+              "displayName": "Strengths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Risks",
+              "displayName": "Risks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Personalization Angle",
+              "displayName": "Personalization Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Status",
+              "displayName": "Lead Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "54340d18-899e-40d6-afe9-260478ce09ad",
+      "name": "Update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2096,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "U3oNY9cAS6cHNI2l",
+          "name": "mohil wankar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3ca26f05-8fe5-4d2b-bd94-b66d573c9f85",
+              "leftValue": "={{$json[\"AI Score\"]}}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        16
+      ],
+      "id": "294adee7-1fec-47c9-ab91-f246e5086a2d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "content": "## 📥 Data Sources\nReads campaign configuration and target company data from Google Sheets.\n",
+        "height": 144,
+        "width": 400,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -368
+      ],
+      "id": "87056b00-22c1-4e60-9100-cae2a44fe308",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "\n## Campaign Config:                        \n• Campaign Name                       \n• ICP                                             \n• Industry                                     \n• Country\n• Campaign Goal\n",
+        "height": 208,
+        "width": 208,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -208
+      ],
+      "id": "c6bb97de-802b-4b48-ac3c-21e2751ff547",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Raw Import:\n• Company details\n• Firmographic data\n• Technology stack",
+        "height": 208,
+        "width": 176,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -208
+      ],
+      "id": "32071c32-1249-4c92-828e-ceb354f1ef2f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 💰 Cost Optimization\nOnly companies with an empty AI Score are processed.\nPreviously enriched companies are skipped automatically.\n\nBenefits:\n• Lower OpenAI costs\n• Faster execution\n• No duplicate enrichment",
+        "height": 368,
+        "color": "#E6D40F"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -368
+      ],
+      "id": "ccdd33dc-65e9-431b-b461-5be65f8cebdd",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 🧠 GTM Context Builder\nCombines campaign settings with each company.\nCreates the context required for AI evaluation before sending the company to the decision engine.",
+        "height": 208,
+        "width": 272,
+        "color": "#10E550"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -224
+      ],
+      "id": "f54ca721-7aa0-4435-b48a-a47f91fd1456",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## 🤖 AI GTM Decision Engine\nOpenAI evaluates each company against the campaign ICP.\n\nOutputs:\n• AI Score\n• Qualification\n• Reasoning\n• Strengths\n• Risks\n• Personalization Angle\n• Recommended Action",
+        "height": 352,
+        "width": 272,
+        "color": "#9B02ED"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        -368
+      ],
+      "id": "7a0ead68-a4fd-4b89-86d9-837d7b31d2c8",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## ⚙️ Output Processing\nParses AI JSON response.\n\nCreates Lead Status:\n• Ready for Outreach\n• Nurture\n• Disqualify\n\nPrepares structured data for Google Sheets.",
+        "height": 352,
+        "width": 256,
+        "color": "#EF9906"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        -368
+      ],
+      "id": "278483e2-3f93-44e7-933a-7a11efa956ac",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## 📊 CRM Update\nUpdates the existing company row using row_number.\n\nWrites:\n• AI Score\n• Qualification\n• Lead Status\n• AI Insights\n\nNo duplicate rows are created.",
+        "height": 352,
+        "width": 256,
+        "color": "#DF0C0C"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        -368
+      ],
+      "id": "43f9be98-5a00-4aef-b020-bafe52f73732",
+      "name": "Sticky Note7"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Campaign Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Campaign Config": {
+      "main": [
+        [
+          {
+            "node": "Read Raw Import",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Raw Import": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare GTM Context": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Add AI Data in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add AI Data in Sheets": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Prepare GTM Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "da56fac1-05a7-43a5-a2ff-b935de203c1c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ad33af3a4373a34d44c5206eac82e0f1736fd271cb62345cf4715ae7f1c6e36"
+  },
+  "nodeGroups": [],
+  "id": "RZqJOAjBBhxveiR2",
+  "tags": []
+}
